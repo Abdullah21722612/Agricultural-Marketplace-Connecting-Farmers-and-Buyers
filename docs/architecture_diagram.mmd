@@ -1,0 +1,72 @@
+graph TD
+    subgraph Users["ব্যবহারকারী ও অ্যাক্সেস স্তর (User Layer)"]
+        Farmer["কৃষক (Farmer)"]
+        Buyer["পাইকারি/খুচরা ক্রেতা (Buyer)"]
+        Admin["সিস্টেম অ্যাডমিন (Administrator)"]
+    end
+
+    subgraph Frontend["ফ্রন্টএন্ড ইন্টারফেস স্তর (Frontend Layer)"]
+        UI_Home["হোম ও মার্কেটপ্লেস ব্রাউজিং<br/>(index.php, products.php)"]
+        UI_Farmer["কৃষক ড্যাশবোর্ড ও পণ্য ব্যবস্থাপনা<br/>(farmer/dashboard.php, add_product.php)"]
+        UI_Buyer["ক্রেতা ড্যাশবোর্ড ও চাহিদা পোস্ট<br/>(buyer/dashboard.php, create_request.php)"]
+        UI_Group["গ্রুপ সেলিং পোর্টাল<br/>(groups.php, group_details.php)"]
+        UI_Admin["অ্যাডমিন প্যানেল<br/>(admin/dashboard.php, users.php)"]
+        UI_Tech["HTML5, CSS3, JavaScript (ES6),<br/>Bootstrap 5 CDN, FontAwesome"]
+    end
+
+    subgraph Backend["কোর পিএইচপি ব্যাকএন্ড স্তর (Core PHP Backend Layer)"]
+        AuthModule["অথেনটিকেশন ও সেশন গার্ড<br/>(includes/auth.php, password_hash)"]
+        
+        subgraph SmartFeatures["স্মার্ট অটোমেশন ইঞ্জিনসমূহ (Smart Automation Engines)"]
+            MatchingEngine["স্মার্ট ম্যাচিং অ্যালগরিদম (Smart Feature 1)<br/>• ফসল (৪০) | পরিমাণ (২৫)<br/>• বাজেট (২০) | অবস্থান (১৫)"]
+            GroupEngine["স্মার্ট গ্রুপ সেলিং ইঞ্জিন (Smart Feature 2)<br/>• অবদান যাচাই<br/>• MySQL SUM() অটো ক্যালকুলেশন"]
+            OrderEngine["অর্ডার ও ডেলিভারি অটোমেশন (Smart Feature 3)<br/>• স্ট্যাটাস লাইফসাইকেল<br/>• সিমিউলেটেড পেমেন্ট ও রিভিউ"]
+            NotifEngine["অটোমেটেড নোটিফিকেশন ডিসপ্যাচার<br/>(notifications.php)"]
+        end
+
+        DB_Helper["PDO Prepared Statements & Security<br/>(config/database.php, CSRF, Sanitize)"]
+    end
+
+    subgraph Database["মাইএসকিউএল ডাটাবেজ স্তর (MySQL Database Layer)"]
+        DB_Users[("users")]
+        DB_Crops[("crops")]
+        DB_Products[("products")]
+        DB_Requests[("buyer_requests")]
+        DB_Matches[("matches")]
+        DB_Groups[("selling_groups")]
+        DB_Members[("group_members")]
+        DB_Orders[("orders")]
+        DB_Notifs[("notifications")]
+        DB_Reviews[("reviews")]
+    end
+
+    %% Connections
+    Farmer --> UI_Farmer
+    Farmer --> UI_Group
+    Buyer --> UI_Buyer
+    Buyer --> UI_Home
+    Admin --> UI_Admin
+
+    UI_Farmer & UI_Buyer & UI_Home & UI_Group & UI_Admin --> AuthModule
+    AuthModule --> DB_Helper
+
+    UI_Farmer --> MatchingEngine
+    UI_Buyer --> MatchingEngine
+    MatchingEngine --> NotifEngine
+
+    UI_Group --> GroupEngine
+    GroupEngine --> NotifEngine
+
+    UI_Farmer & UI_Buyer --> OrderEngine
+    OrderEngine --> NotifEngine
+
+    DB_Helper --> DB_Users
+    DB_Helper --> DB_Crops
+    DB_Helper --> DB_Products
+    DB_Helper --> DB_Requests
+    DB_Helper --> DB_Matches
+    DB_Helper --> DB_Groups
+    DB_Helper --> DB_Members
+    DB_Helper --> DB_Orders
+    DB_Helper --> DB_Notifs
+    DB_Helper --> DB_Reviews
